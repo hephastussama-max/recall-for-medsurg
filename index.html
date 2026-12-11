@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Med Surg recall</title>
-<meta name="claude:search" content="A recall quiz for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading with rationale, mnemonic and clue. Styled as a soft dashboard with raised rounded cards, gradient accents, an illustrated badge for each subject, and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
+<meta name="claude:search" content="A recall quiz that saves your place in every section for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading, or flip flash cards and rate yourself with rationale, mnemonic and clue. Styled as a soft dashboard with raised rounded cards, gradient accents, an illustrated badge for each subject, and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -269,6 +269,34 @@ kbd{border-radius:6px}
 .hr{display:flex;flex-direction:column;align-items:flex-end}
 @media (max-width:600px){.hr{align-items:flex-start}.dv .av{width:48px;height:48px}}
 
+
+/* continue progress */
+.cont{margin-bottom:22px}
+.cont h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.ce{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;cursor:pointer;color:var(--ink);margin:0;min-height:0}
+.ce b{color:var(--ink);font-weight:700}
+.ce .tx{flex:1;min-width:0}
+.ce b{display:block;font-size:15.5px;line-height:1.3}
+.ce small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce .meter{margin-top:8px;height:6px}
+.ce .pc{font-weight:800;font-size:15px;white-space:nowrap}
+.cpill{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:700;color:color-mix(in oklab,var(--sc) 70%,var(--ink));background:var(--sct);border-radius:999px;padding:2px 10px}
+/* study modes */
+.modebar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}
+.mhint{font-size:13.5px;color:var(--mut);font-weight:600}
+.fhint{color:var(--mut);margin:0 0 6px}
+.fback{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:4px}
+.fback .cl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.fback .key{margin:0}
+.qt.small{font-size:17px;color:var(--mut);margin:4px 0 12px}
+.ic.flash .qt:not(.small){font-size:clamp(22px,2.8vw,28px);margin:18px 0 22px}
+.btn.ok{background:linear-gradient(135deg,color-mix(in oklab,var(--ok) 80%,#fff),var(--ok))}
+.btn.ok::before{background:inherit}
+.btn.ok:hover{box-shadow:0 18px 30px -12px color-mix(in srgb,var(--ok) 90%,transparent),0 0 0 4px color-mix(in srgb,var(--ok) 16%,transparent)}
+@media (prefers-reduced-motion:no-preference){.ic.fo{animation:flo .16s ease-in forwards}.ic.fi{animation:fli .24s cubic-bezier(.2,.8,.3,1.2)}}
+@keyframes flo{to{transform:perspective(1000px) rotateY(90deg)}}
+@keyframes fli{from{transform:perspective(1000px) rotateY(-90deg)}}
 /* line charts */
 .chart{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px var(--sh),0 18px 40px -28px var(--sh);padding:18px 20px 14px;margin-bottom:22px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -324,7 +352,7 @@ svg .dn{fill:var(--no);stroke:var(--card);stroke-width:1.5}
   </header>
 
   <section id="vSubj">
-    <button class="go" id="resume" type="button" hidden></button>
+    <div class="cont" id="cont" hidden></div>
     <div class="chart" id="chAll"></div>
     <div class="grid" id="subjGrid"></div>
   </section>
@@ -350,6 +378,7 @@ svg .dn{fill:var(--no);stroke:var(--card);stroke-width:1.5}
   <section id="vQuiz" hidden>
     <div class="qz">
       <div>
+        <div class="modebar"><div class="seg" id="modeSeg" role="group" aria-label="Study mode"><button type="button" data-m="type">Type answer</button><button type="button" data-m="flash">Flash cards</button></div><span class="mhint" id="mhint"></span></div>
         <div class="ic" id="qcard"></div>
         <div class="notes" id="notes" hidden></div>
       </div>
@@ -368,8 +397,9 @@ svg .dn{fill:var(--no);stroke:var(--card);stroke-width:1.5}
         <div class="nums"><div><b id="left">0</b><span>left</span></div><div><b id="score">0</b><span>right</span></div><div><b id="streak">0</b><span>streak</span></div></div>
         <div><div class="rlab" id="rlab"></div><div class="rfig" id="rfig" aria-hidden="true"></div></div>
         <button class="chg" id="chg" type="button">Change section</button>
+        <button class="chg" id="restart" type="button">Start this section over</button>
         <button class="chg" id="srHere" type="button">Spaced repetition on this section</button>
-        <p class="hint" style="margin:0">Type, then press <kbd>Enter</kbd>. Small spelling slips still count.</p>
+        <p class="hint" style="margin:0">Small spelling slips still count when you type. Your place in each section is saved.</p>
       </aside>
     </div>
   </section>
@@ -392,7 +422,8 @@ const PN={id:"Identification",en:"Enumeration",re:"Recall"};
 const PARTS=[{k:"all",n:"All question types"},{k:"id",n:"Identification"},{k:"en",n:"Enumeration"},{k:"re",n:"Recall"}];
 const ITEMS=[];DATA.forEach((S,si)=>S.topics.forEach((t,ti)=>t.items.forEach((it,n)=>ITEMS.push({id:S.slug+"-"+ti+"-"+(n+1),subj:si,part:it.k,partName:PN[it.k],topic:t.name,n:n+1,q:it.q,a:it.a,list:it.list,note:it.note,why:it.why,mn:it.mn,clue:it.clue}))));
 let prog=load("ms-prog",{}),st=load("ms-state",{subj:0,part:"all",topic:"",missed:false,shuf:false});if(!DATA[st.subj])st.subj=0;
-const resumeAt=st.view==="quiz"?{subj:st.subj,topic:st.topic,i:st.i||0,sr:!!st.sr}:null;
+if(!st.pos||typeof st.pos!=="object")st.pos={};if(st.mode!=="flash")st.mode="type";
+const posKey=()=>st.subj+"|"+st.topic+"|"+st.part+"|"+(st.missed?1:0);
 let list=[],i=0,checked=false,rightCount=0,streak=0,outcomes=[],srMode=false,SR=null;
 
 /* ---------- answer checking (unchanged from the original) ---------- */
@@ -520,15 +551,13 @@ function drawSubj(){
   chartCard($("chAll"),null);
   $("subjGrid").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si),p=pc(c);return'<button type="button" class="dv" data-si="'+si+'" data-ab="'+esc(S.abbr)+'" style="--c:'+sCol(si)+'">'+av(si)+'<span class="ab">'+esc(S.abbr)+'</span><b>'+esc(S.name)+'</b><span class="m">'+S.topics.length+' sections, '+c.t+' questions</span><span class="spark"></span><span class="p"><span>'+c.r+' right'+(srp(si).size?', <em>'+srp(si).size+' mastered</em>':'')+'</span><span>'+p+'%</span></span></button>'}).join("");
   document.querySelectorAll("#subjGrid .dv").forEach(b=>setFig(b.querySelector(".spark"),{pts:series(+b.dataset.si,14),axes:false}));
-  const r=$("resume");
-  if(resumeAt&&DATA[resumeAt.subj]){setColor(resumeAt.subj);r.hidden=false;r.innerHTML=av(resumeAt.subj,"sm")+'<span><b>Continue where you left off</b><span>'+esc(DATA[resumeAt.subj].name)+(resumeAt.sr?', spaced repetition':', '+esc(resumeAt.topic||"all sections")+', question '+(resumeAt.i+1))+'</span></span>';}
-  else r.hidden=true;
+  drawCont();
 }
 function drawHome(){
   chartCard($("chSubj"),st.subj);
   const topics=DATA[st.subj].topics.map(t=>t.name);
   $("secList").innerHTML=["",...topics].map((t,k)=>{const c=countFor("all",t),p=pc(c);const ks=t?["id","en","re"].map(x=>[x,countFor(x,t).t]).filter(x=>x[1]).map(x=>x[1]+" "+PN[x[0]].toLowerCase()).join(", "):"Every question in this subject, in handout order";
-    return'<button type="button" class="sec'+(t?"":" all")+'" data-k="'+k+'"><span class="n">'+(t?k:"★")+'</span><span><b>'+esc(t||"All sections")+'</b><small>'+esc(ks)+'</small></span><span class="r">'+c.r+' / '+c.t+'<span class="meter"><i style="width:'+p+'%"></i></span></span></button>'}).join("");
+    return'<button type="button" class="sec'+(t?"":" all")+'" data-k="'+k+'"><span class="n">'+(t?k:"★")+'</span><span><b>'+esc(t||"All sections")+'</b><small>'+esc(ks)+'</small>'+(()=>{const q=st.pos[st.subj+"|"+t+"|all|"+(st.missed?1:0)];return q?'<span class="cpill">Continue at '+(q.i+1)+' of '+q.n+'</span>':''})()+'</span><span class="r">'+c.r+' / '+c.t+'<span class="meter"><i style="width:'+p+'%"></i></span></span></button>'}).join("");
   const b=$("reset");b.textContent="Reset progress for this subject";b.classList.remove("warn");b.dataset.arm="";
 }
 function drawOverall(){const c=countFor("all","");$("ovPct").textContent=pc(c)+"%";$("ovTxt").textContent=c.r+" of "+c.t+" right"}
@@ -545,7 +574,9 @@ function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random
 function drawTypes(){const sel=$("part");sel.innerHTML=PARTS.map(p=>{const c=countFor(p.k,st.topic);return c.t?'<option value="'+p.k+'">'+esc(p.n)+' ('+c.r+'/'+c.t+')</option>':""}).join("");sel.value=st.part||"all";if(!sel.value){sel.value="all";st.part="all"}}
 function start(keepPos){
   list=ITEMS.filter(it=>it.subj===st.subj&&(st.part==="all"||it.part===st.part)&&(!st.topic||it.topic===st.topic)&&(!st.missed||prog[it.id]!==1));
-  if(st.shuf)shuffle(list);i=keepPos?Math.min(st.i||0,list.length):0;rightCount=0;streak=0;outcomes=[];
+  const sp=keepPos?st.pos[posKey()]:null;i=0;rightCount=0;streak=0;outcomes=[];
+  if(sp&&st.shuf&&Array.isArray(sp.ids)){const ids=new Set(list.map(x=>x.id));list=sp.ids.filter(id=>ids.has(id)).map(id=>BYID[id])}else if(st.shuf)shuffle(list);
+  if(sp&&(!st.shuf||sp.ids)){i=Math.min(sp.i||0,list.length);outcomes=Array.isArray(sp.o)?sp.o.slice(0,i):[];rightCount=sp.rc||0}
   $("curName").textContent=st.topic||"All sections";$("missed").checked=!!st.missed;$("shuf").checked=!!st.shuf;drawTypes();drawOverall();show()}
 function drawBar(){
   if(srMode){srPaint();return}
@@ -554,13 +585,14 @@ function drawBar(){
 }
 const tab=it=>'<span class="tab">'+esc(it?it.topic:(st.topic||"All sections"))+'</span>'+av(st.subj,"cardav");
 function show(){
-  checked=false;if(!srMode){st.i=i;save("ms-state",st)}drawBar();stopGuide();gWords=[];
+  checked=false;flipped=false;if(!srMode)savePos();drawBar();stopGuide();gWords=[];paintMode();
   const box=$("qcard"),nb=$("notes");nb.hidden=true;nb.innerHTML="";
   if(!list.length){box.innerHTML=tab()+'<div class="empty">'+(st.missed?"No missed questions here. Turn off Missed only to review everything.":"No questions match these settings. Try another question type.")+'</div>';return}
   if(i>=list.length){const p=Math.round(100*rightCount/list.length);
     box.innerHTML=tab()+'<div class="done"><div class="big">'+rightCount+' / '+list.length+'</div><p>'+p+'% right this round.</p><div class="acts"><button class="btn" id="again" type="button">Start again</button><button class="btn q" id="redo" type="button">Retry missed</button></div></div>';
     $("again").onclick=()=>{st.missed=false;start()};$("redo").onclick=()=>{st.missed=true;start()};return}
-  const it=list[i],multi=!!it.list;
+  const it=list[i],multi=!!it.list;box.classList.toggle("flash",st.mode==="flash");
+  if(st.mode==="flash")return showFlash(it);
   let h=tab(it)+'<div class="qmeta"><span><span class="kind">'+esc(it.partName)+'</span>, item '+it.n+'</span><span>'+(srMode?"Spaced repetition"+(SR.st[it.id]==="good"?'<span class="stag good">Good</span>':SR.st[it.id]==="bad"?'<span class="stag bad">Bad</span>':''):(i+1)+' of '+list.length)+'</span></div><div class="qt" id="qt">'+esc(it.q)+'</div><div id="cb"></div><div class="ins'+(multi?" multi":"")+'" id="ins">';
   if(multi)it.list.forEach((_,k)=>{h+='<label><em>'+(k+1)+'.</em><input type="text" data-k="'+k+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Item '+(k+1)+' of '+it.list.length+'"></label>'});
   else h+='<label><input type="text" data-k="0" placeholder="Write your answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="qt"></label>';
@@ -586,7 +618,13 @@ function check(reveal){
   $("acts").innerHTML='<button class="btn" id="nx" type="button">Next question<kbd>Enter</kbd></button>'+(g!=="right"?'<button class="btn q" id="ov" type="button">Count it as correct</button>':'');
   $("nx").onclick=next;
   if($("ov"))$("ov").onclick=()=>{mark(it,"right",true);const r=$("res");r.className="res right";r.querySelector(".stamp").outerHTML=STAMP.right;$("vtx").textContent="Counted as correct";$("ov").remove()};
-  /* notes: rationale, mnemonic, clue */
+  renderNotes(it);
+  let snap=null;if(srMode){snap=JSON.stringify(SR);srAnswer(it,g==="right")}
+  if(srMode&&$("ov"))$("ov").addEventListener("click",()=>{SR=JSON.parse(snap);srAnswer(it,true)});
+  mark(it,g);outcomes[i]=g;drawBar();startGuide();
+  setTimeout(()=>{try{$("nx").focus({preventScroll:true})}catch(e){}},30);
+}
+function renderNotes(it){
   const nb=$("notes");nb.innerHTML="";gWords=[];
   const w=document.createElement("div");w.className="nt wide";
   w.innerHTML='<h3><span>Rationale</span><button type="button" class="ra" id="ra" aria-pressed="'+guideOn+'">Read along</button></h3>';
@@ -595,10 +633,6 @@ function check(reveal){
   if(it.clue)nb.insertAdjacentHTML("beforeend",'<div class="nt cl'+(it.mn?"":" wide")+'"><h3>Clue for next time</h3><p>'+esc(it.clue)+'</p></div>');
   nb.hidden=false;
   $("ra").onclick=e=>{guideOn=!guideOn;save("ms-read",guideOn);e.currentTarget.setAttribute("aria-pressed",String(guideOn));guideOn?startGuide():stopGuide()};
-  let snap=null;if(srMode){snap=JSON.stringify(SR);srAnswer(it,g==="right")}
-  if(srMode&&$("ov"))$("ov").addEventListener("click",()=>{SR=JSON.parse(snap);srAnswer(it,true)});
-  mark(it,g);outcomes[i]=g;drawBar();startGuide();
-  setTimeout(()=>{try{$("nx").focus({preventScroll:true})}catch(e){}},30);
 }
 function mark(it,g,override){const was=it._r;const r=g==="right";if(r&&!was)rightCount++;if(!r&&was)rightCount--;it._r=r;prog[it.id]=r?1:0;save("ms-prog",prog);recordHist(override?0:1,r&&!override?1:override?1:0);
   if(override){streak++;outcomes[i]="right"}else streak=r?streak+1:0;drawBar();drawTypes();drawOverall()}
@@ -615,7 +649,7 @@ const BYID={};ITEMS.forEach(it=>BYID[it.id]=it);
 let SRP=load(SRP_KEY,{});
 function srp(si){const k=DATA[si].slug;if(!(SRP[k] instanceof Set))SRP[k]=new Set(Array.isArray(SRP[k])?SRP[k].filter(id=>BYID[id]):[]);return SRP[k]}
 function saveSRP(){const o={};for(const k in SRP)o[k]=[...SRP[k]];save(SRP_KEY,o)}
-function srSave(){if(SR)save(SR_KEY,SR)}
+function srSave(){if(SR){SR.t=Date.now();save(SR_KEY,SR)}}
 function srLoad(){const o=load(SR_KEY,null);return o&&DATA[o.subj]&&Array.isArray(o.queue)&&o.queue.length&&o.st&&o.queue.every(id=>BYID[id])?o:null}
 function srCounts(){const c={perfect:0,good:0,bad:0,other:0};SR.ids.forEach(id=>{const x=SR.st[id];if(x in c)c[x]++;else c.other++});return c}
 function mastHtml(done,good,total,label){const p=total?Math.round(100*done/total):0,g=total?Math.min(100,100*(done+good*.5)/total):0;
@@ -657,7 +691,7 @@ function srPaint(){
   $("cP").textContent=c.perfect;$("cG").textContent=c.good;$("cB").textContent=c.bad;$("cL").textContent=SR.queue.length;
   $("srStrip").innerHTML=SR.queue.map((id,k)=>'<i class="'+(SR.st[id]||"")+(k===0&&!checked?" cur":"")+'"></i>').join("");
   $("srMast2").innerHTML=mastHtml(c.perfect,c.good,SR.ids.length,c.perfect+" of "+SR.ids.length+" mastered");
-  const m=$("srMsg");m.textContent=checked?SR.msg:"";m.style.color=/^Bad/.test(SR.msg)?"var(--no)":"var(--ok)";
+  const m=$("srMsg");m.textContent=checked||st.mode==="flash"?SR.msg:"";m.style.color=/^Bad/.test(SR.msg)?"var(--no)":"var(--ok)";
 }
 function srFinish(){
   stopGuide();const c=srCounts(),acc=SR.answers?Math.round(100*SR.right/SR.answers):0;
@@ -685,6 +719,54 @@ function srTutorial(done,force){
 $("srHow").onclick=()=>srTutorial(null,true);
 $("srLeave").onclick=()=>go("home");
 $("srHere").onclick=()=>srTutorial(()=>startSR(st.topic,0));
+
+/* ---------- continue progress ---------- */
+function savePos(){const k=posKey();
+  if(!list.length||i>=list.length||(i===0&&!outcomes.length))delete st.pos[k];
+  else st.pos[k]={i,n:list.length,t:Date.now(),rc:rightCount,o:outcomes.slice(0,i+1),ids:st.shuf?list.map(x=>x.id):null};
+  const ks=Object.keys(st.pos).sort((a,b)=>st.pos[b].t-st.pos[a].t);ks.slice(40).forEach(k2=>delete st.pos[k2]);
+  save("ms-state",st)}
+const PARTN={all:"",id:"identification",en:"enumeration",re:"recall"};
+function drawCont(){
+  const box=$("cont"),es=Object.entries(st.pos).filter(([k,p])=>DATA[+k.split("|")[0]]&&p&&p.n).sort((a,b)=>b[1].t-a[1].t).slice(0,3),p=srLoad();
+  let html='';
+  if(p&&DATA[p.subj]){const c=p.ids.filter(id=>p.st[id]==="perfect").length;html+='<button type="button" class="go ce" data-sr="1">'+av(p.subj,"sm")+'<span class="tx"><b>'+esc(DATA[p.subj].name)+'</b><small>Spaced repetition, '+esc(p.topic||"all sections")+'</small><span class="meter" style="--c:'+sCol(p.subj)+'"><i style="width:'+Math.round(100*c/p.ids.length)+'%"></i></span></span><span class="pc">'+c+'/'+p.ids.length+'</span></button>'}
+  es.forEach(([k,q])=>{const [si,tp,pt,ms]=k.split("|");const extra=[PARTN[pt],ms==="1"?"missed only":""].filter(Boolean).join(", ");
+    html+='<button type="button" class="go ce" data-k="'+esc(k)+'">'+av(+si,"sm")+'<span class="tx"><b>'+esc(DATA[+si].name)+'</b><small>'+esc(tp||"All sections")+(extra?", "+esc(extra):"")+'</small><span class="meter" style="--c:'+sCol(+si)+'"><i style="width:'+Math.round(100*q.i/q.n)+'%"></i></span></span><span class="pc">'+(q.i+1)+'/'+q.n+'</span></button>'});
+  box.hidden=!html;box.innerHTML=html?'<h2>Continue progress</h2><div class="cgrid">'+html+'</div>':'';
+}
+/* ---------- study modes: type answer or flash cards ---------- */
+let flipped=false;
+function paintMode(){document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===st.mode)));
+  $("mhint").innerHTML=st.mode==="flash"?'<kbd>Space</kbd> flip, <kbd>1</kbd> got it, <kbd>2</kbd> not yet':'Type, then press <kbd>Enter</kbd>'}
+function keyHtmlFor(it){return it.list?'<ul>'+it.list.map(x=>'<li class="hit"><b>•</b><span>'+esc(x)+'</span></li>').join("")+'</ul>':'<mark>'+esc(it.a)+'</mark>'}
+function metaHtml(it){return'<div class="qmeta"><span><span class="kind">'+esc(it.partName)+'</span>, item '+it.n+'</span><span>'+(srMode?"Spaced repetition"+(SR.st[it.id]==="good"?'<span class="stag good">Good</span>':SR.st[it.id]==="bad"?'<span class="stag bad">Bad</span>':''):(i+1)+' of '+list.length)+'</span></div>'}
+function showFlash(it){
+  const box=$("qcard");
+  box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt" id="qt">'+esc(it.q)+'</div><p class="fhint">Answer it in your head'+(it.list?' ('+it.list.length+' items)':'')+', then flip the card.</p><div id="cb"></div><div class="acts" id="acts"><button class="btn" id="flip" type="button">Flip card<kbd>Space</kbd></button>'+(it.clue?'<button class="btn q" id="hint" type="button">Show clue</button>':'')+'</div>';
+  $("flip").onclick=flip;
+  if($("hint"))$("hint").onclick=e=>{$("cb").innerHTML='<p class="cluebox">Clue: '+esc(it.clue)+'</p>';e.currentTarget.remove()};
+  setTimeout(()=>{try{$("flip").focus({preventScroll:true})}catch(e){}},30);
+}
+function flip(){
+  if(flipped||st.mode!=="flash")return;flipped=true;const it=list[i],box=$("qcard");
+  const back=()=>{box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt small">'+esc(it.q)+'</div><div class="fback"><span class="cl">Answer</span><div class="key">'+keyHtmlFor(it)+'</div>'+(it.note?'<div class="note">Note: '+esc(it.note)+'</div>':'')+'</div><div class="acts" id="acts"><button class="btn ok" id="got" type="button">Got it<kbd>1</kbd></button><button class="btn q" id="miss" type="button">Not yet<kbd>2</kbd></button></div>';
+    $("got").onclick=()=>rate(true);$("miss").onclick=()=>rate(false);renderNotes(it);startGuide();
+    setTimeout(()=>{try{$("got").focus({preventScroll:true})}catch(e){}},30)};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return back();
+  box.classList.add("fo");setTimeout(()=>{box.classList.remove("fo");back();box.classList.add("fi");setTimeout(()=>box.classList.remove("fi"),260)},160);
+}
+function rate(ok){
+  if(!flipped||checked)return;checked=true;const it=list[i],g=ok?"right":"wrong";
+  if(srMode)srAnswer(it,ok);mark(it,g);outcomes[i]=g;drawBar();next();
+}
+document.addEventListener("keydown",e=>{
+  if(st.mode!=="flash"||$("vQuiz").hidden||document.querySelector(".tut"))return;
+  const tag=document.activeElement&&document.activeElement.tagName;if(/INPUT|SELECT|TEXTAREA/.test(tag||""))return;
+  if(!flipped&&(e.key===" "||e.key==="Enter")){if(tag==="BUTTON"&&document.activeElement.id!=="flip")return;e.preventDefault();flip()}
+  else if(flipped&&!checked&&(e.key==="1"||e.key==="ArrowRight")){e.preventDefault();rate(true)}
+  else if(flipped&&!checked&&(e.key==="2"||e.key==="ArrowLeft")){e.preventDefault();rate(false)}
+});
 /* ripple on press */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.chg,.go,.sec,.dv,.thm button,.seg button,.ra,.sw");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement("span");sp.className="rip";sp.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";b.appendChild(sp);setTimeout(()=>sp.remove(),650)});
@@ -692,15 +774,19 @@ recordHist(0,0);
 /* ---------- events ---------- */
 $("crumb").onclick=()=>go("subj");
 $("subjGrid").onclick=e=>{const b=e.target.closest(".dv");if(!b)return;st.subj=+b.dataset.si;st.topic="";st.part="all";go("home")};
-$("resume").onclick=()=>{st.subj=resumeAt.subj;st.topic=resumeAt.topic;st.i=resumeAt.i;const p=srLoad();if(resumeAt.sr&&p&&p.subj===st.subj){SR=p;srMode=true;st.sr=true}go("quiz",false)};
-$("secList").onclick=e=>{const b=e.target.closest(".sec");if(!b)return;const k=+b.dataset.k;st.topic=k?DATA[st.subj].topics[k-1].name:"";st.part="all";go("quiz",true)};
+$("cont").onclick=e=>{const b=e.target.closest(".ce");if(!b)return;
+  if(b.dataset.sr){const p=srLoad();if(p){SR=p;srEnter()}return}
+  const [si,tp,pt,ms]=b.dataset.k.split("|");st.subj=+si;st.topic=tp;st.part=pt;st.missed=ms==="1";srMode=false;go("quiz",false)};
+$("secList").onclick=e=>{const b=e.target.closest(".sec");if(!b)return;const k=+b.dataset.k;st.topic=k?DATA[st.subj].topics[k-1].name:"";st.part="all";go("quiz",false)};
+$("restart").onclick=()=>{delete st.pos[posKey()];save("ms-state",st);start(false)};
+$("modeSeg").onclick=e=>{const b=e.target.closest("button");if(!b||st.mode===b.dataset.m)return;st.mode=b.dataset.m;save("ms-state",st);paintMode();if(srMode)srShow();else show()};
 $("reset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm="1";b.classList.add("warn");b.textContent="Tap again to clear every answer in "+DATA[st.subj].name;return}
   ITEMS.forEach(it=>{if(it.subj===st.subj)delete prog[it.id]});save("ms-prog",prog);recordHist(0,0);drawOverall();drawHome()};
 $("chg").onclick=()=>go("home");
-$("part").onchange=e=>{st.part=e.target.value;start()};
-$("missed").onchange=e=>{st.missed=e.target.checked;start()};
-$("shuf").onchange=e=>{st.shuf=e.target.checked;start()};
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&checked&&!$("vQuiz").hidden&&document.activeElement&&!/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName)){e.preventDefault();next()}});
+$("part").onchange=e=>{st.part=e.target.value;start(true)};
+$("missed").onchange=e=>{st.missed=e.target.checked;start(true)};
+$("shuf").onchange=e=>{st.shuf=e.target.checked;start(true)};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&checked&&st.mode!=="flash"&&!$("vQuiz").hidden&&document.activeElement&&!/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName)){e.preventDefault();next()}});
 applyPal(pal);
 }
 </script>
