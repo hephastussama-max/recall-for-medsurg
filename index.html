@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Med Surg recall</title>
-<meta name="claude:search" content="A recall quiz that saves your place in every section for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading, or flip flash cards and rate yourself with rationale, mnemonic and clue. Styled as a soft dashboard with raised rounded cards, gradient accents, an illustrated badge for each subject, and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
+<meta name="claude:search" content="A recall quiz that saves your place in every section for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading, or reveal flash cards by flipping or pulling down and rate yourself, with a timer on every question with rationale, mnemonic and clue. Styled as a soft dashboard with raised rounded cards, gradient accents, an illustrated badge for each subject, and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -297,6 +297,29 @@ kbd{border-radius:6px}
 @media (prefers-reduced-motion:no-preference){.ic.fo{animation:flo .16s ease-in forwards}.ic.fi{animation:fli .24s cubic-bezier(.2,.8,.3,1.2)}}
 @keyframes flo{to{transform:perspective(1000px) rotateY(90deg)}}
 @keyframes fli{from{transform:perspective(1000px) rotateY(-90deg)}}
+
+/* question timer */
+.nums{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tmr{display:inline-flex;align-items:center;gap:5px;margin-right:10px;padding:2px 9px;border-radius:999px;background:var(--card2);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.6;vertical-align:1px}
+.tmr svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tmr.warm{color:#d88a00;background:color-mix(in srgb,#ffb020 16%,var(--card2))}
+.tmr.hot{color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card2))}
+.tmr.run svg .hand{transform-origin:12px 13px;animation:tick 4s linear infinite}
+@keyframes tick{to{transform:rotate(360deg)}}
+.tmr.stop{opacity:.75}
+.took{margin-left:auto;font-size:14px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.vd{flex-wrap:wrap}
+/* pull-down reveal */
+.drawer{height:0;overflow:hidden;transition:height .38s cubic-bezier(.2,.85,.25,1)}
+.drawer.open{height:auto}
+.handle{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin-top:8px;padding:12px 10px 10px;border:1px dashed color-mix(in srgb,var(--sc) 45%,var(--line));border-radius:16px;background:var(--sct);color:var(--ink);font-weight:700;font-size:15px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.handle:active{cursor:grabbing}
+.handle .grip{width:44px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--sc) 60%,var(--mut))}
+.handle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){.handle svg{animation:nudge 1.6s ease-in-out infinite}}
+@keyframes nudge{50%{transform:translateY(4px)}}
+.handle small{color:var(--mut);font-weight:600;font-size:12.5px}
+.drawer .fback{margin-top:10px}
 /* line charts */
 .chart{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px var(--sh),0 18px 40px -28px var(--sh);padding:18px 20px 14px;margin-bottom:22px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -378,7 +401,7 @@ svg .dn{fill:var(--no);stroke:var(--card);stroke-width:1.5}
   <section id="vQuiz" hidden>
     <div class="qz">
       <div>
-        <div class="modebar"><div class="seg" id="modeSeg" role="group" aria-label="Study mode"><button type="button" data-m="type">Type answer</button><button type="button" data-m="flash">Flash cards</button></div><span class="mhint" id="mhint"></span></div>
+        <div class="modebar"><div class="seg" id="modeSeg" role="group" aria-label="Study mode"><button type="button" data-m="type">Type answer</button><button type="button" data-m="flash">Flash cards</button></div><div class="seg" id="revSeg" role="group" aria-label="How flash cards show the answer"><button type="button" data-r="flip">Flip</button><button type="button" data-r="pull">Pull down</button></div><span class="mhint" id="mhint"></span></div>
         <div class="ic" id="qcard"></div>
         <div class="notes" id="notes" hidden></div>
       </div>
@@ -394,7 +417,7 @@ svg .dn{fill:var(--no);stroke:var(--card);stroke-width:1.5}
         <h2 id="curName"></h2>
         <div><label class="t" for="part">Question type</label><select id="part"></select></div>
         <div><label class="tg"><input type="checkbox" id="missed"> Missed only</label><label class="tg"><input type="checkbox" id="shuf"> Shuffle</label></div>
-        <div class="nums"><div><b id="left">0</b><span>left</span></div><div><b id="score">0</b><span>right</span></div><div><b id="streak">0</b><span>streak</span></div></div>
+        <div class="nums"><div><b id="left">0</b><span>left</span></div><div><b id="score">0</b><span>right</span></div><div><b id="streak">0</b><span>streak</span></div><div><b id="avgt">0:00</b><span>avg time</span></div></div>
         <div><div class="rlab" id="rlab"></div><div class="rfig" id="rfig" aria-hidden="true"></div></div>
         <button class="chg" id="chg" type="button">Change section</button>
         <button class="chg" id="restart" type="button">Start this section over</button>
@@ -422,7 +445,7 @@ const PN={id:"Identification",en:"Enumeration",re:"Recall"};
 const PARTS=[{k:"all",n:"All question types"},{k:"id",n:"Identification"},{k:"en",n:"Enumeration"},{k:"re",n:"Recall"}];
 const ITEMS=[];DATA.forEach((S,si)=>S.topics.forEach((t,ti)=>t.items.forEach((it,n)=>ITEMS.push({id:S.slug+"-"+ti+"-"+(n+1),subj:si,part:it.k,partName:PN[it.k],topic:t.name,n:n+1,q:it.q,a:it.a,list:it.list,note:it.note,why:it.why,mn:it.mn,clue:it.clue}))));
 let prog=load("ms-prog",{}),st=load("ms-state",{subj:0,part:"all",topic:"",missed:false,shuf:false});if(!DATA[st.subj])st.subj=0;
-if(!st.pos||typeof st.pos!=="object")st.pos={};if(st.mode!=="flash")st.mode="type";
+if(!st.pos||typeof st.pos!=="object")st.pos={};if(st.reveal!=="pull")st.reveal="flip";if(st.mode!=="flash")st.mode="type";
 const posKey=()=>st.subj+"|"+st.topic+"|"+st.part+"|"+(st.missed?1:0);
 let list=[],i=0,checked=false,rightCount=0,streak=0,outcomes=[],srMode=false,SR=null;
 
@@ -562,7 +585,7 @@ function drawHome(){
 }
 function drawOverall(){const c=countFor("all","");$("ovPct").textContent=pc(c)+"%";$("ovTxt").textContent=c.r+" of "+c.t+" right"}
 function go(v,fresh,keep){
-  stopGuide();if(v!=="quiz"){srMode=false;st.sr=false}st.view=v;save("ms-state",st);
+  stopGuide();clearInterval(tTick);tTick=null;if(v!=="quiz"){srMode=false;st.sr=false}st.view=v;save("ms-state",st);
   $("vSubj").hidden=v!=="subj";$("vHome").hidden=v!=="home";$("vQuiz").hidden=v!=="quiz";
   const top=v==="subj";$("crumb").hidden=top;$("ttl").textContent=top?"Med Surg recall":DATA[st.subj].name;$("hav").innerHTML=top?"":av(st.subj,"big");
   if(top){setColor(0);drawSubj();}
@@ -574,26 +597,26 @@ function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random
 function drawTypes(){const sel=$("part");sel.innerHTML=PARTS.map(p=>{const c=countFor(p.k,st.topic);return c.t?'<option value="'+p.k+'">'+esc(p.n)+' ('+c.r+'/'+c.t+')</option>':""}).join("");sel.value=st.part||"all";if(!sel.value){sel.value="all";st.part="all"}}
 function start(keepPos){
   list=ITEMS.filter(it=>it.subj===st.subj&&(st.part==="all"||it.part===st.part)&&(!st.topic||it.topic===st.topic)&&(!st.missed||prog[it.id]!==1));
-  const sp=keepPos?st.pos[posKey()]:null;i=0;rightCount=0;streak=0;outcomes=[];
+  const sp=keepPos?st.pos[posKey()]:null;i=0;rightCount=0;streak=0;outcomes=[];times=[];
   if(sp&&st.shuf&&Array.isArray(sp.ids)){const ids=new Set(list.map(x=>x.id));list=sp.ids.filter(id=>ids.has(id)).map(id=>BYID[id])}else if(st.shuf)shuffle(list);
   if(sp&&(!st.shuf||sp.ids)){i=Math.min(sp.i||0,list.length);outcomes=Array.isArray(sp.o)?sp.o.slice(0,i):[];rightCount=sp.rc||0}
   $("curName").textContent=st.topic||"All sections";$("missed").checked=!!st.missed;$("shuf").checked=!!st.shuf;drawTypes();drawOverall();show()}
 function drawBar(){
-  if(srMode){srPaint();return}
+  if(srMode){srPaint();return}paintAvg();
   $("left").textContent=Math.max(0,list.length-i);$("score").textContent=rightCount;$("streak").textContent=streak;
   roundChart();
 }
 const tab=it=>'<span class="tab">'+esc(it?it.topic:(st.topic||"All sections"))+'</span>'+av(st.subj,"cardav");
 function show(){
-  checked=false;flipped=false;if(!srMode)savePos();drawBar();stopGuide();gWords=[];paintMode();
+  checked=false;flipped=false;clearInterval(tTick);tTick=null;if(!srMode)savePos();drawBar();stopGuide();gWords=[];paintMode();
   const box=$("qcard"),nb=$("notes");nb.hidden=true;nb.innerHTML="";
   if(!list.length){box.innerHTML=tab()+'<div class="empty">'+(st.missed?"No missed questions here. Turn off Missed only to review everything.":"No questions match these settings. Try another question type.")+'</div>';return}
   if(i>=list.length){const p=Math.round(100*rightCount/list.length);
     box.innerHTML=tab()+'<div class="done"><div class="big">'+rightCount+' / '+list.length+'</div><p>'+p+'% right this round.</p><div class="acts"><button class="btn" id="again" type="button">Start again</button><button class="btn q" id="redo" type="button">Retry missed</button></div></div>';
     $("again").onclick=()=>{st.missed=false;start()};$("redo").onclick=()=>{st.missed=true;start()};return}
   const it=list[i],multi=!!it.list;box.classList.toggle("flash",st.mode==="flash");
-  if(st.mode==="flash")return showFlash(it);
-  let h=tab(it)+'<div class="qmeta"><span><span class="kind">'+esc(it.partName)+'</span>, item '+it.n+'</span><span>'+(srMode?"Spaced repetition"+(SR.st[it.id]==="good"?'<span class="stag good">Good</span>':SR.st[it.id]==="bad"?'<span class="stag bad">Bad</span>':''):(i+1)+' of '+list.length)+'</span></div><div class="qt" id="qt">'+esc(it.q)+'</div><div id="cb"></div><div class="ins'+(multi?" multi":"")+'" id="ins">';
+  if(st.mode==="flash"){showFlash(it);return startTimer()}
+  let h=tab(it)+metaHtml(it)+'<div class="qt" id="qt">'+esc(it.q)+'</div><div id="cb"></div><div class="ins'+(multi?" multi":"")+'" id="ins">';
   if(multi)it.list.forEach((_,k)=>{h+='<label><em>'+(k+1)+'.</em><input type="text" data-k="'+k+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Item '+(k+1)+' of '+it.list.length+'"></label>'});
   else h+='<label><input type="text" data-k="0" placeholder="Write your answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="qt"></label>';
   h+='</div><div id="out"></div><div class="acts" id="acts"><button class="btn" id="chk" type="button">Check<kbd>Enter</kbd></button>'+(it.clue?'<button class="btn q" id="hint" type="button">Show clue</button>':'')+'<button class="btn q" id="skip" type="button">Show answer</button></div>';
@@ -601,11 +624,11 @@ function show(){
   ins.forEach((el,k)=>el.addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();if(checked){next();return}if(multi&&k<ins.length-1)ins[k+1].focus();else check()}));
   $("chk").onclick=()=>check();$("skip").onclick=()=>check(true);
   if($("hint"))$("hint").onclick=e=>{$("cb").innerHTML='<p class="cluebox">Clue: '+esc(it.clue)+'</p>';e.currentTarget.remove();ins[0].focus()};
-  setTimeout(()=>{try{ins[0].focus({preventScroll:true})}catch(e){}},30);
+  setTimeout(()=>{try{ins[0].focus({preventScroll:true})}catch(e){}},30);startTimer();
 }
 const STAMP={right:'<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 13-15"/></svg>',close:'<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M15 24h18"/></svg>',wrong:'<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M17 17l14 14M31 17L17 31"/></svg>'};
 function check(reveal){
-  if(checked)return next();checked=true;const it=list[i];const ins=[...document.querySelectorAll("#ins input")];let g,keyHtml;
+  if(checked)return next();checked=true;const secs=stopTimer();const it=list[i];const ins=[...document.querySelectorAll("#ins input")];let g,keyHtml;
   if(it.list){const vals=ins.map(x=>x.value).filter(v=>v.trim());const used=new Array(vals.length).fill(false);
     const hits=it.list.map(item=>{let bi=-1,bs=0;vals.forEach((v,k)=>{if(used[k])return;const s=score1(v,item);if(s>bs){bs=s;bi=k}});if(bs>=.75&&bi>-1){used[bi]=true;return true}return false});
     const n=hits.filter(Boolean).length;g=reveal?"wrong":n===it.list.length?"right":n>=Math.ceil(it.list.length/2)?"close":"wrong";
@@ -614,7 +637,7 @@ function check(reveal){
   else{g=reveal?"wrong":grade1(ins[0].value,it.a);if(ins[0].value.trim())ins[0].classList.add(g==="right"?"ok":"no");keyHtml='<mark>'+esc(it.a)+'</mark>'}
   ins.forEach(x=>x.readOnly=true);
   const V={right:"Correct",close:"Almost. Compare with the key.",wrong:reveal?"Here's the answer":"Not yet"};
-  $("out").innerHTML='<div class="res '+g+'" id="res"><div class="vd">'+STAMP[g]+'<span id="vtx">'+V[g]+'</span></div><div class="key">'+keyHtml+'</div>'+(it.note?'<div class="note">Note: '+esc(it.note)+'</div>':'')+'</div>';
+  $("out").innerHTML='<div class="res '+g+'" id="res"><div class="vd">'+STAMP[g]+'<span id="vtx">'+V[g]+'</span>'+(secs!=null?'<span class="took">answered in '+fmtT(secs)+'</span>':'')+'</div><div class="key">'+keyHtml+'</div>'+(it.note?'<div class="note">Note: '+esc(it.note)+'</div>':'')+'</div>';
   $("acts").innerHTML='<button class="btn" id="nx" type="button">Next question<kbd>Enter</kbd></button>'+(g!=="right"?'<button class="btn q" id="ov" type="button">Count it as correct</button>':'');
   $("nx").onclick=next;
   if($("ov"))$("ov").onclick=()=>{mark(it,"right",true);const r=$("res");r.className="res right";r.querySelector(".stamp").outerHTML=STAMP.right;$("vtx").textContent="Counted as correct";$("ov").remove()};
@@ -720,6 +743,15 @@ $("srHow").onclick=()=>srTutorial(null,true);
 $("srLeave").onclick=()=>go("home");
 $("srHere").onclick=()=>srTutorial(()=>startSR(st.topic,0));
 
+
+/* ---------- per-question timer ---------- */
+let tStart=0,tTick=null,times=[];
+const fmtT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+const TMR='<span class="tmr run" id="tmr" title="Time on this question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 3h4"/><path class="hand" d="M12 13V8.5"/></svg><span>0:00</span></span>';
+function paintTmr(sec,stop){const e=$("tmr");if(!e)return;e.lastChild.textContent=fmtT(sec);e.classList.toggle("warm",sec>=30&&sec<60);e.classList.toggle("hot",sec>=60);if(stop){e.classList.remove("run");e.classList.add("stop")}}
+function startTimer(){clearInterval(tTick);tStart=performance.now();paintTmr(0);tTick=setInterval(()=>paintTmr((performance.now()-tStart)/1000),250)}
+function stopTimer(){if(!tTick)return null;clearInterval(tTick);tTick=null;const sec=(performance.now()-tStart)/1000;times[i]=sec;paintTmr(sec,true);paintAvg();return sec}
+function paintAvg(){const xs=times.filter(x=>x!=null);$("avgt").textContent=xs.length?fmtT(xs.reduce((a,b)=>a+b,0)/xs.length):"0:00"}
 /* ---------- continue progress ---------- */
 function savePos(){const k=posKey();
   if(!list.length||i>=list.length||(i===0&&!outcomes.length))delete st.pos[k];
@@ -738,21 +770,40 @@ function drawCont(){
 /* ---------- study modes: type answer or flash cards ---------- */
 let flipped=false;
 function paintMode(){document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===st.mode)));
-  $("mhint").innerHTML=st.mode==="flash"?'<kbd>Space</kbd> flip, <kbd>1</kbd> got it, <kbd>2</kbd> not yet':'Type, then press <kbd>Enter</kbd>'}
+  $("revSeg").hidden=st.mode!=="flash";document.querySelectorAll("#revSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===st.reveal)));
+  $("mhint").innerHTML=st.mode==="flash"?'<kbd>Space</kbd> '+(st.reveal==="pull"?"pull down":"flip")+', <kbd>1</kbd> got it, <kbd>2</kbd> not yet':'Type, then press <kbd>Enter</kbd>'}
 function keyHtmlFor(it){return it.list?'<ul>'+it.list.map(x=>'<li class="hit"><b>•</b><span>'+esc(x)+'</span></li>').join("")+'</ul>':'<mark>'+esc(it.a)+'</mark>'}
-function metaHtml(it){return'<div class="qmeta"><span><span class="kind">'+esc(it.partName)+'</span>, item '+it.n+'</span><span>'+(srMode?"Spaced repetition"+(SR.st[it.id]==="good"?'<span class="stag good">Good</span>':SR.st[it.id]==="bad"?'<span class="stag bad">Bad</span>':''):(i+1)+' of '+list.length)+'</span></div>'}
+function metaHtml(it){return'<div class="qmeta"><span><span class="kind">'+esc(it.partName)+'</span>, item '+it.n+'</span><span>'+TMR+(srMode?"Spaced repetition"+(SR.st[it.id]==="good"?'<span class="stag good">Good</span>':SR.st[it.id]==="bad"?'<span class="stag bad">Bad</span>':''):(i+1)+' of '+list.length)+'</span></div>'}
+function ansHtml(it){return'<div class="fback"><span class="cl">Answer</span><div class="key">'+keyHtmlFor(it)+'</div>'+(it.note?'<div class="note">Note: '+esc(it.note)+'</div>':'')+'</div>'}
+const RATE='<div class="acts" id="acts"><button class="btn ok" id="got" type="button">Got it<kbd>1</kbd></button><button class="btn q" id="miss" type="button">Not yet<kbd>2</kbd></button></div>';
+function bindRate(it){$("got").onclick=()=>rate(true);$("miss").onclick=()=>rate(false);renderNotes(it);startGuide();setTimeout(()=>{try{$("got").focus({preventScroll:true})}catch(e){}},30)}
 function showFlash(it){
-  const box=$("qcard");
-  box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt" id="qt">'+esc(it.q)+'</div><p class="fhint">Answer it in your head'+(it.list?' ('+it.list.length+' items)':'')+', then flip the card.</p><div id="cb"></div><div class="acts" id="acts"><button class="btn" id="flip" type="button">Flip card<kbd>Space</kbd></button>'+(it.clue?'<button class="btn q" id="hint" type="button">Show clue</button>':'')+'</div>';
-  $("flip").onclick=flip;
+  const box=$("qcard"),pull=st.reveal==="pull";
+  box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt" id="qt">'+esc(it.q)+'</div><p class="fhint">Answer it in your head'+(it.list?' ('+it.list.length+' items)':'')+', then '+(pull?'pull down':'flip the card')+'.</p><div id="cb"></div>'+
+    (pull?'<button type="button" class="handle" id="handle" aria-expanded="false"><span class="grip"></span><span>Pull down for the answer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><small>Drag, tap or press Space</small></button><div class="drawer" id="drawer"><div id="drawin">'+ansHtml(it)+'</div></div><div id="rate"></div>'+(it.clue?'<div class="acts"><button class="btn q" id="hint" type="button">Show clue</button></div>':'')
+    :'<div class="acts" id="acts"><button class="btn" id="flip" type="button">Flip card<kbd>Space</kbd></button>'+(it.clue?'<button class="btn q" id="hint" type="button">Show clue</button>':'')+'</div>');
   if($("hint"))$("hint").onclick=e=>{$("cb").innerHTML='<p class="cluebox">Clue: '+esc(it.clue)+'</p>';e.currentTarget.remove()};
-  setTimeout(()=>{try{$("flip").focus({preventScroll:true})}catch(e){}},30);
+  if(pull)bindPull();else $("flip").onclick=flip;
+  setTimeout(()=>{try{$(pull?"handle":"flip").focus({preventScroll:true})}catch(e){}},30);
+}
+function bindPull(){
+  const hd=$("handle"),dr=$("drawer"),inner=$("drawin");let y0=null,moved=false;
+  hd.addEventListener("pointerdown",e=>{if(flipped)return;y0=e.clientY;moved=false;dr.style.transition="none";hd.setPointerCapture(e.pointerId)});
+  hd.addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);if(dy>4)moved=true;dr.style.height=Math.min(dy,inner.scrollHeight)+"px"});
+  const end=e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);y0=null;dr.style.transition="";
+    if(!moved||dy>Math.min(70,inner.scrollHeight*.35))flip();else dr.style.height="0px"};
+  hd.addEventListener("pointerup",end);hd.addEventListener("pointercancel",()=>{y0=null;dr.style.transition="";dr.style.height="0px"});
+  hd.addEventListener("click",e=>e.preventDefault());
+  hd.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();flip()}});
 }
 function flip(){
-  if(flipped||st.mode!=="flash")return;flipped=true;const it=list[i],box=$("qcard");
-  const back=()=>{box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt small">'+esc(it.q)+'</div><div class="fback"><span class="cl">Answer</span><div class="key">'+keyHtmlFor(it)+'</div>'+(it.note?'<div class="note">Note: '+esc(it.note)+'</div>':'')+'</div><div class="acts" id="acts"><button class="btn ok" id="got" type="button">Got it<kbd>1</kbd></button><button class="btn q" id="miss" type="button">Not yet<kbd>2</kbd></button></div>';
-    $("got").onclick=()=>rate(true);$("miss").onclick=()=>rate(false);renderNotes(it);startGuide();
-    setTimeout(()=>{try{$("got").focus({preventScroll:true})}catch(e){}},30)};
+  if(flipped||st.mode!=="flash")return;flipped=true;stopTimer();const it=list[i],box=$("qcard");
+  if(st.reveal==="pull"){const dr=$("drawer"),hd=$("handle");if(!dr)return;
+    const full=$("drawin").scrollHeight;if(matchMedia("(prefers-reduced-motion: reduce)").matches)dr.style.transition="none";
+    dr.style.height=full+"px";setTimeout(()=>{dr.style.height="auto";dr.classList.add("open")},400);
+    hd.setAttribute("aria-expanded","true");hd.remove();$("rate").innerHTML=RATE;bindRate(it);return}
+  const back=()=>{box.innerHTML=tab(it)+metaHtml(it)+'<div class="qt small">'+esc(it.q)+'</div>'+ansHtml(it)+RATE;
+    paintTmr(times[i]||0,true);bindRate(it)};
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return back();
   box.classList.add("fo");setTimeout(()=>{box.classList.remove("fo");back();box.classList.add("fi");setTimeout(()=>box.classList.remove("fi"),260)},160);
 }
@@ -763,7 +814,7 @@ function rate(ok){
 document.addEventListener("keydown",e=>{
   if(st.mode!=="flash"||$("vQuiz").hidden||document.querySelector(".tut"))return;
   const tag=document.activeElement&&document.activeElement.tagName;if(/INPUT|SELECT|TEXTAREA/.test(tag||""))return;
-  if(!flipped&&(e.key===" "||e.key==="Enter")){if(tag==="BUTTON"&&document.activeElement.id!=="flip")return;e.preventDefault();flip()}
+  if(!flipped&&(e.key===" "||e.key==="Enter"||(e.key==="ArrowDown"&&st.reveal==="pull"))){if(tag==="BUTTON"&&!/^(flip|handle)$/.test(document.activeElement.id))return;e.preventDefault();flip()}
   else if(flipped&&!checked&&(e.key==="1"||e.key==="ArrowRight")){e.preventDefault();rate(true)}
   else if(flipped&&!checked&&(e.key==="2"||e.key==="ArrowLeft")){e.preventDefault();rate(false)}
 });
@@ -779,6 +830,7 @@ $("cont").onclick=e=>{const b=e.target.closest(".ce");if(!b)return;
   const [si,tp,pt,ms]=b.dataset.k.split("|");st.subj=+si;st.topic=tp;st.part=pt;st.missed=ms==="1";srMode=false;go("quiz",false)};
 $("secList").onclick=e=>{const b=e.target.closest(".sec");if(!b)return;const k=+b.dataset.k;st.topic=k?DATA[st.subj].topics[k-1].name:"";st.part="all";go("quiz",false)};
 $("restart").onclick=()=>{delete st.pos[posKey()];save("ms-state",st);start(false)};
+$("revSeg").onclick=e=>{const b=e.target.closest("button");if(!b||st.reveal===b.dataset.r)return;st.reveal=b.dataset.r;save("ms-state",st);paintMode();if(srMode)srShow();else show()};
 $("modeSeg").onclick=e=>{const b=e.target.closest("button");if(!b||st.mode===b.dataset.m)return;st.mode=b.dataset.m;save("ms-state",st);paintMode();if(srMode)srShow();else show()};
 $("reset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm="1";b.classList.add("warn");b.textContent="Tap again to clear every answer in "+DATA[st.subj].name;return}
   ITEMS.forEach(it=>{if(it.subj===st.subj)delete prog[it.id]});save("ms-prog",prog);recordHist(0,0);drawOverall();drawHome()};
