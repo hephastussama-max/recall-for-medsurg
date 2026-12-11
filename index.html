@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Med Surg recall</title>
-<meta name="claude:search" content="A recall quiz for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading with rationale, mnemonic and clue. Styled as ruled cards of frosted glass on brushed metal, with polished metal subject tabs, chrome numbers, highlighter marks and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
+<meta name="claude:search" content="A recall quiz for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading with rationale, mnemonic and clue. Styled as ruled cards of frosted glass on brushed metal, with polished metal subject tabs, a round illustrated badge for each subject, chrome numbers, highlighter marks and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool: calm, quick, polished
    IDEA ruled index cards cut from clear frosted glass, held on a brushed-metal desk, with polished metal tabs and buttons
-   PICTURE the glass question card itself, large and ruled, tabbed in its subject colour; the card box strip on the home view
+   PICTURE each subject's round metal "profile picture" with its drawn figure; the glass question card itself, large and ruled, tabbed in its subject colour; the card box strip on the home view
    COLOUR light: platinum ground, white frost, graphite ink; dark: gunmetal ground, smoked glass, chrome ink; one colour per subject tab, highlighter #ffe94a
    TYPE Archivo condensed 800 for titles + Atkinson Hyperlegible text, Kalam for what the student writes
    LAYOUT laptop: card column + side rail of controls; phone: title, card, controls under it */
@@ -174,6 +174,16 @@ kbd{font:700 12px/1 "Atkinson Hyperlegible",sans-serif;border:1px solid currentC
 @media (max-width:900px){.qz{grid-template-columns:minmax(0,1fr)}.rail{position:static;order:2}}
 @media (max-width:600px){.sec{grid-template-columns:32px minmax(0,1fr);}.sec .r{grid-column:2;text-align:left;display:flex;align-items:center;gap:10px}.sec .r .meter{flex:1;margin:0}.notes{grid-template-columns:minmax(0,1fr)}.ov{text-align:left}.box{height:56px}.ic{padding-left:30px;background-image:linear-gradient(90deg,transparent 16px,color-mix(in srgb,var(--red) 55%,transparent) 16px,color-mix(in srgb,var(--red) 55%,transparent) 18px,transparent 18px),repeating-linear-gradient(180deg,transparent 0 33px,var(--rule) 33px 34px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* subject profile pictures */
+.av{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;flex:none;color:var(--c);border:3px solid transparent;background:radial-gradient(circle at 34% 26%,color-mix(in srgb,var(--c) 45%,#fff) 0%,var(--c) 52%,color-mix(in srgb,var(--c) 62%,#000) 100%) padding-box,conic-gradient(from 210deg,#ffffff,#8b939d,#f2f4f7,#5f6771,#dfe3e8,#9aa2ac,#ffffff) border-box;box-shadow:0 8px 18px -8px var(--sh),inset 0 2px 3px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.25)}
+.av svg{width:72%;height:72%;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.3))}
+.dv .av{position:absolute;top:-22px;right:14px}
+.dv b{padding-right:62px}
+.dv .m{padding-right:62px}
+.tl{display:flex;align-items:center;gap:16px}
+.av.big{width:clamp(60px,8vw,84px);height:clamp(60px,8vw,84px)}
+@media (max-width:600px){.dv .av{width:56px;height:56px;top:-18px}}
 /* ===== clear glass + brushed metal ===== */
 body{background:linear-gradient(165deg,light-dark(#f5f7fa,#1a1f27) 0%,light-dark(#d6dce4,#0b0e13) 42%,light-dark(#eef1f5,#151a21) 58%,light-dark(#c8d0da,#07090c) 100%) fixed}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(42vmax 42vmax at 8% 4%,color-mix(in srgb,var(--sc) 38%,transparent),transparent 70%),radial-gradient(38vmax 38vmax at 96% 34%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),radial-gradient(40vmax 40vmax at 40% 108%,color-mix(in srgb,var(--sc) 24%,transparent),transparent 70%),repeating-linear-gradient(90deg,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.018)) 0 1px,transparent 1px 4px)}
@@ -216,7 +226,7 @@ h1,.ov b,.nums b,.srcnt b,.done .big,.sec .n,.srp h2{background:linear-gradient(
 <body>
 <div class="band"><div class="wrap">
   <header class="hdr">
-    <div><button class="crumb" id="crumb" type="button" hidden>‹ All subjects</button><h1 id="ttl">Med Surg recall</h1><p class="lede" id="lede"></p></div>
+    <div><button class="crumb" id="crumb" type="button" hidden>‹ All subjects</button><div class="tl"><span id="hav"></span><h1 id="ttl">Med Surg recall</h1></div><p class="lede" id="lede"></p></div>
     <div class="hr"><div class="thm" role="group" aria-label="Light or dark mode"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div><div class="ov" id="ovBox"><b id="ovPct">0%</b><span id="ovTxt"></span></div></div>
   </header>
 
@@ -330,6 +340,25 @@ let th0="auto";try{th0=LS.getItem("ms-theme")||"auto"}catch(e){}applyTheme(th0);
 $("pals").onclick=e=>{const b=e.target.closest(".sw");if(b)applyPal(PALS.find(p=>p.n===b.dataset.n))};
 function setColor(si){document.documentElement.style.setProperty("--sc",sCol(si))}
 
+
+/* ---------- subject profile pictures: white figure on a metal coin in the subject colour ---------- */
+const W='fill="#fff"',SW=(w,o)=>'fill="none" stroke="#fff" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':''),CD=w=>'fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"';
+const FIG={
+  rheumatology:'<path '+W+' d="M27 6H37V20Q44 23 43 29Q42 33 37 31Q32 29 27 31Q22 33 21 29Q20 23 27 20Z"/><path '+W+' d="M22 36Q32 33 42 36Q43 40 37 42V58H27V42Q21 40 22 36Z"/><path '+SW(2.6,.85)+' d="M11 32H16M48 32H53M14 22L18 25M50 22L46 25M14 42L18 39M50 42L46 39"/>',
+  agingandgeriatri:'<circle '+W+' cx="25" cy="12" r="6.5"/><path '+SW(8)+' d="M26 22Q33 27 33 39"/><path '+SW(5)+' d="M31 28L40 32M33 39L29 57M33 39L37 57"/><path '+SW(3.2)+' d="M38 31Q38 26 42 26Q46 26 46 30V58"/>',
+  pharmacologyinpt:'<g transform="rotate(-40 30 28)"><rect '+W+' x="10" y="20" width="40" height="16" rx="8"/><path fill="currentColor" opacity=".35" d="M30 20H42A8 8 0 0 1 42 36H30Z"/><path '+SW(2.2,.9)+' d="M15 24H26"/></g><circle '+W+' cx="46" cy="47" r="9"/><path '+CD(2.4)+' opacity=".55" d="M40 47H52"/>',
+  abnormalpsychiat:'<path '+W+' d="M22 58V47Q12 41 13 28Q14 10 32 9Q49 9 51 25L55 34H51V41Q51 45 46 45H41V58Z"/><path '+CD(2.6)+' d="M32 27a2.5 2.5 0 1 1 2.5 2.5a5.5 5.5 0 1 1-5.5-5.5a8.5 8.5 0 1 1 8.5 8.5"/>',
+  bonebonedisorder:'<g transform="rotate(-35 32 32)"><circle '+W+' cx="13" cy="27" r="6"/><circle '+W+' cx="13" cy="37" r="6"/><circle '+W+' cx="51" cy="27" r="6"/><circle '+W+' cx="51" cy="37" r="6"/><rect '+W+' x="13" y="27" width="38" height="10"/><path '+CD(2.2)+' d="M30 26L33 30L30 33L33 38"/></g>',
+  peripheralvascul:'<path '+SW(9)+' d="M32 59V38"/><path '+SW(6.5)+' d="M32 40Q32 28 20 18M32 40Q32 28 44 18"/><path '+SW(4)+' d="M20 18L13 9M20 18L22 6M44 18L42 6M44 18L52 10"/><path '+CD(1.8)+' opacity=".45" d="M32 57V39Q32 29 21 20M32 39Q32 29 43 20"/>',
+  amputation:'<path '+W+' d="M22 6H42Q44 20 41 35Q38 43 32 43Q26 43 23 35Q20 20 22 6Z"/><path '+CD(2.4)+' opacity=".5" d="M23 28Q32 32 41 28M24 35Q32 39 40 35"/><path '+SW(2.6)+' stroke-dasharray="4 3.5" d="M16 50H48"/><path '+SW(2.4,.55)+' stroke-dasharray="3 3" d="M26 54L27 60M38 54L37 60"/>',
+  orthosis:'<path '+W+' d="M35 6H43V38Q43 45 50 46H56V54H21Q17 54 17 50Q17 46 23 46H33Q35 46 35 40Z"/><path '+SW(4,.9)+' d="M35 15H25M35 28H26"/><path '+CD(2)+' opacity=".5" d="M39 9V40Q39 49 48 50"/>',
+  prosthesis:'<path '+W+' d="M20 6H44L40 25Q32 29 24 25Z"/><rect '+W+' x="26" y="25" width="12" height="5" rx="2"/><rect '+W+' x="29.5" y="29" width="5" height="19" opacity=".9"/><path '+W+' d="M27 47H39Q50 49 54 53Q56 57 52 57H24Q21 57 22 53Z"/><path '+CD(2)+' opacity=".5" d="M24 11H40M25 17H39"/>',
+  humangrowthandde:'<g '+W+'><circle cx="12" cy="40" r="4" opacity=".7"/><rect x="8.5" y="45" width="7" height="12" rx="3.5" opacity=".7"/><circle cx="28" cy="30" r="5.5" opacity=".85"/><rect x="23.5" y="37" width="9" height="20" rx="4.5" opacity=".85"/><circle cx="47" cy="15" r="7"/><rect x="41" y="24" width="12" height="33" rx="6"/></g>',
+  pediatricconditi:'<circle '+W+' cx="32" cy="18" r="10"/><path '+SW(5)+' d="M24 34L15 24M40 34L49 24M27 50L25 58M37 50L39 58"/><rect '+W+' x="23" y="29" width="18" height="23" rx="8"/><circle fill="currentColor" opacity=".6" cx="28.5" cy="18" r="1.6"/><circle fill="currentColor" opacity=".6" cx="35.5" cy="18" r="1.6"/><path '+CD(1.8)+' opacity=".6" d="M29 22.5Q32 25 35 22.5"/>',
+  hivaidsandcancer:'<path '+SW(8.5)+' d="M22 58L37 30Q43 18 36 11Q32 7 28 11Q21 18 27 30L42 58"/><path '+CD(1.8)+' opacity=".35" d="M30 11Q25 18 29 27"/>'
+};
+function av(si,cls){const s=DATA[si].slug,f=FIG[s]||'<text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">'+esc(DATA[si].abbr)+'</text>';
+  return'<span class="av'+(cls?" "+cls:"")+'" style="--c:'+sCol(si)+'" aria-hidden="true"><svg viewBox="0 0 64 64">'+f+'</svg></span>'}
 /* ---------- views ---------- */
 function drawSubj(){
   const tot=ITEMS.length,right=ITEMS.filter(it=>prog[it.id]===1).length;
@@ -337,7 +366,7 @@ function drawSubj(){
   $("lede").textContent=DATA.length+" subjects and "+tot+" questions from your handouts. Pick a subject to start.";
   $("box").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si);return'<span style="flex:'+c.t+';--c:'+sCol(si)+'" title="'+esc(S.name)+'"><i style="height:'+pc(c)+'%"></i></span>'}).join("");
   $("boxTot").textContent=DATA.filter((S,si)=>{const c=countFor("all","",si);return c.t&&c.r===c.t}).length+" of "+DATA.length+" subjects complete";
-  $("subjGrid").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si),p=pc(c);return'<button type="button" class="dv" data-si="'+si+'" data-ab="'+esc(S.abbr)+'" style="--c:'+sCol(si)+'"><b>'+esc(S.name)+'</b><span class="m">'+S.topics.length+' sections, '+c.t+' questions</span><span class="meter"><i style="width:'+p+'%"></i></span><span class="p"><span>'+c.r+' right'+(srp(si).size?', <em>'+srp(si).size+' mastered</em>':'')+'</span><span>'+p+'%</span></span></button>'}).join("");
+  $("subjGrid").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si),p=pc(c);return'<button type="button" class="dv" data-si="'+si+'" data-ab="'+esc(S.abbr)+'" style="--c:'+sCol(si)+'">'+av(si)+'<b>'+esc(S.name)+'</b><span class="m">'+S.topics.length+' sections, '+c.t+' questions</span><span class="meter"><i style="width:'+p+'%"></i></span><span class="p"><span>'+c.r+' right'+(srp(si).size?', <em>'+srp(si).size+' mastered</em>':'')+'</span><span>'+p+'%</span></span></button>'}).join("");
   const r=$("resume");
   if(resumeAt&&DATA[resumeAt.subj]){setColor(resumeAt.subj);r.hidden=false;r.innerHTML='<span><b>Continue where you left off</b><span>'+esc(DATA[resumeAt.subj].name)+(resumeAt.sr?', spaced repetition':', '+esc(resumeAt.topic||"all sections")+', question '+(resumeAt.i+1))+'</span></span>';}
   else r.hidden=true;
@@ -352,7 +381,7 @@ function drawOverall(){const c=countFor("all","");$("ovPct").textContent=pc(c)+"
 function go(v,fresh,keep){
   stopGuide();if(v!=="quiz"){srMode=false;st.sr=false}st.view=v;save("ms-state",st);
   $("vSubj").hidden=v!=="subj";$("vHome").hidden=v!=="home";$("vQuiz").hidden=v!=="quiz";
-  const top=v==="subj";$("crumb").hidden=top;$("ttl").textContent=top?"Med Surg recall":DATA[st.subj].name;
+  const top=v==="subj";$("crumb").hidden=top;$("ttl").textContent=top?"Med Surg recall":DATA[st.subj].name;$("hav").innerHTML=top?"":av(st.subj,"big");
   if(top){setColor(0);drawSubj();}
   else{setColor(st.subj);drawOverall();$("lede").textContent=v==="home"?"Pick a section of the handout, or run them all.":"";if(v==="home"){drawHome();drawSR()}else if(srMode)srShow();else start(!fresh)}
   $("srRail").hidden=!srMode;$("nRail").hidden=srMode;
