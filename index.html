@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Med Surg recall</title>
-<meta name="claude:search" content="A recall quiz for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading with rationale, mnemonic and clue. Styled as ruled cards of frosted glass on brushed metal, with polished metal subject tabs, a round illustrated badge for each subject, chrome numbers, highlighter marks and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
+<meta name="claude:search" content="A recall quiz for physical therapy Med Surg review: pick a subject and section, type answers to identification and enumeration questions, and get forgiving spelling-tolerant grading with rationale, mnemonic and clue. Styled as a soft dashboard with raised rounded cards, gradient accents, an illustrated badge for each subject, and light and dark modes, with a 20-card spaced repetition mode and colour themes. Flashcards, active recall, board exam reviewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool: calm, quick, polished
-   IDEA ruled index cards cut from clear frosted glass, held on a brushed-metal desk, with polished metal tabs and buttons
-   PICTURE each subject's round metal "profile picture" with its drawn figure; the glass question card itself, large and ruled, tabbed in its subject colour; the card box strip on the home view
-   COLOUR light: platinum ground, white frost, graphite ink; dark: gunmetal ground, smoked glass, chrome ink; one colour per subject tab, highlighter #ffe94a
-   TYPE Archivo condensed 800 for titles + Atkinson Hyperlegible text, Kalam for what the student writes
+   IDEA a soft review dashboard: raised rounded cards on charcoal (dark) or cloud grey (light), gradient accents
+   PICTURE each subject's gradient "profile picture" with its drawn figure; the clean question card
+   COLOUR dark #111217 ground, #1b1d24 cards; light #f2f3f7 ground, white cards; subject colour blended into a violet accent
+   TYPE Plus Jakarta Sans throughout
    LAYOUT laptop: card column + side rail of controls; phone: title, card, controls under it */
 :root{color-scheme:light dark;--bg:light-dark(#e4e8ee,#0b0e13);--ink:light-dark(#17202c,#e8edf4);--mut:light-dark(#5a6676,#9aa7b8);--card:light-dark(rgba(255,255,255,.52),rgba(255,255,255,.055));--line:light-dark(rgba(55,72,96,.16),rgba(255,255,255,.12));--rule:light-dark(rgba(70,100,140,.13),rgba(255,255,255,.07));--edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.13));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--sh:light-dark(rgba(40,55,80,.22),rgba(0,0,0,.55));--m1:light-dark(#6b7684,#ffffff);--m2:light-dark(#1b222c,#c3cbd5);--m3:light-dark(#566170,#7f8996);--m4:light-dark(#2b333e,#eef2f6);--ac:#8fb3ff;--red:var(--no);--hl:light-dark(#ffe94a,#7a6a00);--hlt:light-dark(#17202c,#fff6b0);--ok:light-dark(#18804a,#4fd08a);--no:light-dark(#c8283f,#ff7088);--sc:#0f6e8c;--sct:light-dark(color-mix(in srgb,var(--sc) 10%,rgba(255,255,255,.5)),color-mix(in srgb,var(--sc) 16%,rgba(255,255,255,.05)))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -175,55 +175,98 @@ kbd{font:700 12px/1 "Atkinson Hyperlegible",sans-serif;border:1px solid currentC
 @media (max-width:600px){.sec{grid-template-columns:32px minmax(0,1fr);}.sec .r{grid-column:2;text-align:left;display:flex;align-items:center;gap:10px}.sec .r .meter{flex:1;margin:0}.notes{grid-template-columns:minmax(0,1fr)}.ov{text-align:left}.box{height:56px}.ic{padding-left:30px;background-image:linear-gradient(90deg,transparent 16px,color-mix(in srgb,var(--red) 55%,transparent) 16px,color-mix(in srgb,var(--red) 55%,transparent) 18px,transparent 18px),repeating-linear-gradient(180deg,transparent 0 33px,var(--rule) 33px 34px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* subject profile pictures */
-.av{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;flex:none;color:var(--c);border:3px solid transparent;background:radial-gradient(circle at 34% 26%,color-mix(in srgb,var(--c) 45%,#fff) 0%,var(--c) 52%,color-mix(in srgb,var(--c) 62%,#000) 100%) padding-box,conic-gradient(from 210deg,#ffffff,#8b939d,#f2f4f7,#5f6771,#dfe3e8,#9aa2ac,#ffffff) border-box;box-shadow:0 8px 18px -8px var(--sh),inset 0 2px 3px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.25)}
-.av svg{width:72%;height:72%;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.3))}
-.dv .av{position:absolute;top:-22px;right:14px}
-.dv b{padding-right:62px}
-.dv .m{padding-right:62px}
-.tl{display:flex;align-items:center;gap:16px}
-.av.big{width:clamp(60px,8vw,84px);height:clamp(60px,8vw,84px)}
-.ic>.av.cardav{position:absolute;top:-30px;right:18px;width:54px;height:54px;z-index:2}
-.av.sm{width:46px;height:46px}
-.ic .qmeta{padding-right:64px}
-@media (max-width:600px){.dv .av{width:56px;height:56px;top:-18px}}
-/* ===== clear glass + brushed metal ===== */
-body{background:linear-gradient(165deg,light-dark(#f5f7fa,#1a1f27) 0%,light-dark(#d6dce4,#0b0e13) 42%,light-dark(#eef1f5,#151a21) 58%,light-dark(#c8d0da,#07090c) 100%) fixed}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(42vmax 42vmax at 8% 4%,color-mix(in srgb,var(--sc) 38%,transparent),transparent 70%),radial-gradient(38vmax 38vmax at 96% 34%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),radial-gradient(40vmax 40vmax at 40% 108%,color-mix(in srgb,var(--sc) 24%,transparent),transparent 70%),repeating-linear-gradient(90deg,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.018)) 0 1px,transparent 1px 4px)}
-.dv,.ic,.nt,.rail,.srp,.secs,.go,.tut>div,.box,.chg,.btn.q,.ra,select,.srp input[type=number],.foot{background-color:var(--card);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 light-dark(rgba(40,55,80,.08),rgba(0,0,0,.35)),0 14px 34px -18px var(--sh)}
-.secs{border-radius:14px;overflow:hidden;border-top:1px solid var(--edge)}
-.sec{border-bottom-color:var(--line)}.sec.all{background:var(--sct)}
-.srp,.rail{background-color:var(--sct)}
-.nt.cl{background-color:var(--sct);border-color:var(--edge)}
+/* ===== soft dashboard: charcoal (dark) / cloud (light), raised rounded cards, gradient accents ===== */
+:root{--bg:light-dark(#f2f3f7,#111217);--card:light-dark(#ffffff,#1b1d24);--card2:light-dark(#f5f6fa,#23262f);--ink:light-dark(#161923,#f2f3f7);--mut:light-dark(#6c7183,#8e93a4);--line:light-dark(rgba(22,25,35,.08),rgba(255,255,255,.06));--sh:light-dark(rgba(22,30,60,.10),rgba(0,0,0,.55));--ac:#8f7bff;
+  --g:linear-gradient(135deg,color-mix(in oklab,var(--sc) 88%,#fff) 0%,color-mix(in oklab,var(--sc) 62%,var(--ac)) 100%);--sct:color-mix(in srgb,var(--sc) 12%,var(--card))}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 40vmax at 0% 0%,color-mix(in srgb,var(--sc) 14%,transparent),transparent 65%),radial-gradient(50vmax 40vmax at 100% 100%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 65%)}
+h1,.ov b,.nums b,.srcnt b,.done .big,.sec .n,.srp h2,.qt,.dv b,.go b,.vd,.tut h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-stretch:100%;letter-spacing:-.025em}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.08}
+.ov b{font-weight:800;font-size:36px}
+.nums b,.srcnt b{font-weight:800;font-size:24px}
+.qt{font-weight:700;font-size:clamp(20px,2.4vw,25px);line-height:1.32}
+.done .big{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.sec .n{color:var(--sc);font-weight:800;font-size:20px;letter-spacing:0}
+/* surfaces */
+.dv,.ic,.nt,.rail,.srp,.secs,.go,.tut>div,.box,.foot{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px var(--sh),0 18px 40px -28px var(--sh)}
+.srp,.rail{background:var(--card)}
+.nt.cl{background:var(--sct);border-color:transparent}
+.secs{overflow:hidden;border-top:1px solid var(--line)}
+.sec{padding:14px 18px;border-bottom-color:var(--line)}
+.sec:hover{background:var(--card2)}
+.sec.all{background:var(--sct)}
+.go{border:1px solid var(--line);background:var(--card)}
+.go:hover{background:var(--card2)}
 .foot{border-radius:999px;padding:10px 16px;width:fit-content;max-width:100%}
-.tut{background:light-dark(rgba(200,208,218,.45),rgba(0,0,0,.5));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ic{border-radius:6px 16px 16px 16px;box-shadow:inset 0 1px 0 var(--hi),inset 1px 0 0 var(--hi),0 30px 60px -30px var(--sh),0 2px 0 light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04))}
-.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07)) 0%,transparent 28%,transparent 70%,light-dark(rgba(255,255,255,.25),rgba(255,255,255,.03)) 100%)}
-.ic>*:not(.tab){position:relative;z-index:1}.ic .tab{z-index:2}
-.dv{border-radius:6px 14px 14px 14px}
-/* polished metal: tabs, primary buttons, meters */
-.dv::before,.ic .tab,.btn:not(.q),.ra[aria-pressed=true],.stag{background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.08) 46%,rgba(0,0,0,.08) 54%,rgba(0,0,0,.22) 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),var(--c,var(--sc));text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.25)}
-.stag.good{--c:var(--ok)}.stag.bad{--c:var(--no)}
-.btn:not(.q){border:1px solid color-mix(in srgb,var(--sc) 55%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.25),0 8px 18px -8px color-mix(in srgb,var(--sc) 75%,transparent)}
-.btn.q,.chg{color:var(--ink)}
-.btn.q:hover,.chg:hover{border-color:color-mix(in srgb,var(--sc) 60%,var(--edge))}
-.meter,.mbar{background:light-dark(rgba(60,75,95,.12),rgba(255,255,255,.08));box-shadow:inset 0 1px 2px light-dark(rgba(30,40,60,.25),rgba(0,0,0,.6)),0 1px 0 var(--hi)}
-.meter i,.mbar i.p,.box span i{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 50%,rgba(0,0,0,.12)),var(--c,var(--sc))}
-.mbar i.p{--c:var(--ok)}
-.box span{background:color-mix(in srgb,var(--c) 16%,transparent);border-right-color:var(--edge)}
-/* chrome numerals and titles */
-h1,.ov b,.nums b,.srcnt b,.done .big,.sec .n,.srp h2{background:linear-gradient(180deg,var(--m1) 0%,var(--m2) 47%,var(--m3) 53%,var(--m4) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sec .n,.done .big{background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 55%,#fff) 0%,var(--sc) 47%,color-mix(in srgb,var(--sc) 65%,#000) 53%,color-mix(in srgb,var(--sc) 85%,#fff) 100%);-webkit-background-clip:text;background-clip:text}
-.sw{border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 1px light-dark(#9aa4b0,#4a525c),inset 0 1px 1px rgba(255,255,255,.7),0 3px 6px -2px var(--sh)}
-.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink),inset 0 1px 1px rgba(255,255,255,.7)}
-/* theme switch */
-.thm{display:inline-flex;padding:3px;border-radius:999px;gap:2px;background:light-dark(linear-gradient(180deg,#f7f9fb,#cdd4dd),linear-gradient(180deg,#2a313b,#12161c));border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 6px 14px -8px var(--sh);margin-bottom:10px}
-.thm button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer}
-.thm button[aria-pressed=true]{color:var(--ink);background:light-dark(linear-gradient(180deg,#fff,#e3e8ee),linear-gradient(180deg,#4a535f,#2a3039));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 5px -1px var(--sh)}
+.tut{background:rgba(8,10,16,.55)}
+.box{padding:8px;gap:6px;height:84px;border-radius:20px}
+.box span{border-radius:10px;border:0;overflow:hidden;background:color-mix(in srgb,var(--c) 14%,var(--card2))}
+.box span i{background:var(--c)}
+/* subject cards */
+.dv{padding:18px;margin-top:0;transition:transform .18s,box-shadow .18s}
+.dv::before{display:none}
+.dv:hover{transform:translateY(-3px);box-shadow:0 1px 2px var(--sh),0 24px 44px -24px color-mix(in srgb,var(--c) 45%,transparent);border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
+.dv b{font-size:18px;font-weight:700;margin-top:12px}
+.dv .m{font-size:13.5px}
+.dv .ab{position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;color:var(--mut);background:var(--card2);border-radius:999px;padding:3px 10px}
+.grid{gap:16px}
+/* profile pictures: soft gradient discs */
+.av{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;flex:none;color:var(--c);background:linear-gradient(135deg,color-mix(in oklab,var(--c) 80%,#fff),color-mix(in oklab,var(--c) 70%,var(--ac)));box-shadow:0 10px 22px -10px color-mix(in srgb,var(--c) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.av svg{width:70%;height:70%}
+.tl{display:flex;align-items:center;gap:16px}
+#hav:empty{display:none}
+.av.big{width:clamp(56px,7vw,72px);height:clamp(56px,7vw,72px);border-radius:20px}
+.av.sm{width:44px;height:44px;border-radius:14px}
+.ic>.av.cardav{position:absolute;top:22px;right:22px;width:46px;height:46px;border-radius:14px}
+.ic .qmeta{padding-right:58px}
+/* question card: clean, no ruling */
+.ic{background:var(--card);background-image:none;padding:24px clamp(18px,3vw,32px) 28px;margin-top:0;border-radius:22px}
+@media (max-width:600px){.ic{padding:20px 18px 24px;background-image:none}}
+.ic .tab{position:static;display:inline-flex;align-items:center;height:28px;border-radius:999px;padding:0 12px;background:var(--sct);color:color-mix(in oklab,var(--sc) 70%,var(--ink));font:700 13px/1 "Plus Jakarta Sans",sans-serif;max-width:calc(100% - 60px);margin-bottom:6px}
+.qmeta{line-height:1.6;margin-top:4px}
+.kind{color:color-mix(in oklab,var(--sc) 75%,var(--ink))}
+.ins input{font-family:"Plus Jakarta Sans",sans-serif;font-size:17px;font-weight:600;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px}
+.ins input:focus{border-color:var(--sc);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 18%,transparent)}
+.ins input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card));color:var(--ok)}
+.ins input.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 8%,var(--card));color:var(--no)}
+.ins.multi{gap:10px 14px}
+.cluebox{font-family:"Plus Jakarta Sans",sans-serif;font-size:15px;background:var(--sct);border-radius:12px;padding:8px 12px;margin:0 0 12px;color:var(--ink)}
+.key{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:700;line-height:1.5}
+.key mark{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ink);border-radius:8px;padding:2px 10px}
+.key li.miss span{color:var(--no)}
+.vd{font-size:21px;font-weight:800}
+.stamp{width:38px;height:38px}
+.nt.mn p{font-family:"Plus Jakarta Sans",sans-serif;font-size:17px;font-weight:700}
+.hl{background:none;color:inherit;padding:0}
+.nt.mn{background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 14%,var(--card)),color-mix(in srgb,var(--ac) 12%,var(--card)));border-color:transparent}
+.w.cur{background:color-mix(in srgb,var(--sc) 30%,transparent);color:inherit}
+/* buttons and controls */
+.btn{border-radius:14px;font-weight:700}
+.btn:not(.q){background:var(--g);border:0;color:#fff;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--sc) 80%,transparent)}
+.btn.q,.chg{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:14px}
+.btn.q:hover,.chg:hover{border-color:color-mix(in srgb,var(--sc) 45%,var(--line))}
+select,.srp input[type=number]{background:var(--card2);border:1px solid var(--line);border-radius:12px}
+.ra{background:var(--card2);border:1px solid var(--line)}
+.ra[aria-pressed=true]{background:var(--g);border-color:transparent}
+.stag.good{background:var(--ok)}.stag.bad{background:var(--no)}
+kbd{border-radius:6px}
+.tg input{accent-color:var(--sc)}
+/* meters */
+.meter,.mbar{background:var(--card2);height:8px}
+.mbar{height:10px}
+.meter i,.mbar i.p{background:var(--g)}
+.mbar i.p{background:linear-gradient(90deg,var(--ok),color-mix(in oklab,var(--ok) 60%,#9be15d))}
+.mbar i.g{background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.ticks i{border-radius:3px;background:var(--card2)}
+.strip i{border-color:var(--mut);background:transparent}
+/* palette swatches and theme switch */
+.sw{border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--sc)}
+.thm{display:inline-flex;padding:4px;border-radius:999px;gap:2px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px -14px var(--sh);margin-bottom:10px}
+.thm button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 14px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer}
+.thm button[aria-pressed=true]{color:#fff;background:var(--g)}
 .hr{display:flex;flex-direction:column;align-items:flex-end}
-@media (max-width:600px){.hr{align-items:flex-start}}
-@media (prefers-reduced-transparency:reduce){.dv,.ic,.nt,.rail,.srp,.secs,.go,.tut>div,.box,.chg,.btn.q,.ra,select,.foot{background-color:light-dark(#f4f6f9,#1a2028);-webkit-backdrop-filter:none;backdrop-filter:none}}
-
+@media (max-width:600px){.hr{align-items:flex-start}.dv .av{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -329,7 +372,7 @@ const pc=c=>c.t?Math.round(100*c.r/c.t):0;
 const PALS=[{n:"Subjects"},{n:"Clinic",g:"#15803d",x:"#be123c",b:"#0e7490",a:"#ff8a5c"},{n:"Royal",g:"#17805f",x:"#c2185b",b:"#3b0a9c",a:"#ffc20e"},{n:"Ocean",g:"#0a7f71",x:"#cc3f25",b:"#0b5fa5",a:"#ff7a59"},{n:"Forest",g:"#2a8019",x:"#b8431a",b:"#1b6b4a",a:"#f2b705"},{n:"Rose",g:"#0c7f8a",x:"#b3123f",b:"#a3194f",a:"#2bb3c0"}];
 st.view="";let pal=PALS[0];try{pal=PALS.find(p=>p.n===LS.getItem("ptpal"))||PALS[0]}catch(e){}
 function sCol(si){if(!pal.b)return COLORS[si%COLORS.length];const t=Math.round(45*(si%DATA.length)/Math.max(1,DATA.length-1));return"color-mix(in oklab,"+pal.b+","+pal.a+" "+t+"%)"}
-function applyPal(p){pal=p;const r=document.documentElement.style;r.setProperty("--ac",p.a||"#8fb3ff");
+function applyPal(p){pal=p;const r=document.documentElement.style;r.setProperty("--ac",p.a||"#8f7bff");
   if(p.b){r.setProperty("--ok","light-dark("+p.g+",color-mix(in srgb,"+p.g+" 60%,#fff))");r.setProperty("--no","light-dark("+p.x+",color-mix(in srgb,"+p.x+" 60%,#fff))")}else{r.removeProperty("--ok");r.removeProperty("--no")}
   document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.n===p.n)));
   try{LS.setItem("ptpal",p.n)}catch(e){}go(st.view||"subj",false,true)}
@@ -369,7 +412,7 @@ function drawSubj(){
   $("lede").textContent=DATA.length+" subjects and "+tot+" questions from your handouts. Pick a subject to start.";
   $("box").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si);return'<span style="flex:'+c.t+';--c:'+sCol(si)+'" title="'+esc(S.name)+'"><i style="height:'+pc(c)+'%"></i></span>'}).join("");
   $("boxTot").textContent=DATA.filter((S,si)=>{const c=countFor("all","",si);return c.t&&c.r===c.t}).length+" of "+DATA.length+" subjects complete";
-  $("subjGrid").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si),p=pc(c);return'<button type="button" class="dv" data-si="'+si+'" data-ab="'+esc(S.abbr)+'" style="--c:'+sCol(si)+'">'+av(si)+'<b>'+esc(S.name)+'</b><span class="m">'+S.topics.length+' sections, '+c.t+' questions</span><span class="meter"><i style="width:'+p+'%"></i></span><span class="p"><span>'+c.r+' right'+(srp(si).size?', <em>'+srp(si).size+' mastered</em>':'')+'</span><span>'+p+'%</span></span></button>'}).join("");
+  $("subjGrid").innerHTML=DATA.map((S,si)=>{const c=countFor("all","",si),p=pc(c);return'<button type="button" class="dv" data-si="'+si+'" data-ab="'+esc(S.abbr)+'" style="--c:'+sCol(si)+'">'+av(si)+'<span class="ab">'+esc(S.abbr)+'</span><b>'+esc(S.name)+'</b><span class="m">'+S.topics.length+' sections, '+c.t+' questions</span><span class="meter"><i style="width:'+p+'%"></i></span><span class="p"><span>'+c.r+' right'+(srp(si).size?', <em>'+srp(si).size+' mastered</em>':'')+'</span><span>'+p+'%</span></span></button>'}).join("");
   const r=$("resume");
   if(resumeAt&&DATA[resumeAt.subj]){setColor(resumeAt.subj);r.hidden=false;r.innerHTML=av(resumeAt.subj,"sm")+'<span><b>Continue where you left off</b><span>'+esc(DATA[resumeAt.subj].name)+(resumeAt.sr?', spaced repetition':', '+esc(resumeAt.topic||"all sections")+', question '+(resumeAt.i+1))+'</span></span>';}
   else r.hidden=true;
